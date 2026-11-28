@@ -430,7 +430,9 @@ async def test_three_quick_messages_are_answered_in_the_order_they_were_sent(wor
     so the replies, the stored rows and the lead all follow the send order."""
     await world.standard_cast()
     texts = ["אני דנה מתל אביב", "רחוב דיזנגוף 50", "יש לי נזילה מתחת לכיור"]
-    replies = ["נעים מאוד דנה.", "רשמתי את הכתובת.", "מיד בודק מי פנוי."]
+    # The third is a pro-phase reply: it asks, so PRO-299's next-step ask is
+    # not appended and the order is all this test reads.
+    replies = ["נעים מאוד דנה.", "רשמתי את הכתובת.", "מתי נוח שאיש המקצוע יגיע?"]
     world.ai.script(
         reply(replies[0], customer_name="דנה", city="תל אביב"),
         reply(replies[1], city="תל אביב", street="דיזנגוף", street_number="50"),
