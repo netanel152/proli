@@ -196,9 +196,9 @@ async def test_handover_to_pro_success(mock_workflow_dependencies):
 
     # Assertions
     mock_users.aggregate.assert_called()  # Should search for pro via $geoNear
-    mock_whatsapp.send_message.assert_any_call(
-        "user123", "Hello, I am Mario the Plumber."
-    )
+    # The pro-phase reply asks nothing, so PRO-299 appends the next step to it.
+    sent = [c.args[1] for c in mock_whatsapp.send_message.call_args_list]
+    assert any(s.startswith("Hello, I am Mario the Plumber.\n") for s in sent)
     assert mock_ai.analyze_conversation.call_count == 2  # Dispatcher + Pro
 
 

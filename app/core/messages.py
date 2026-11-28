@@ -496,6 +496,12 @@ class Messages:
         # but to invent a number. "בית פרטי" is PRIVATE_HOME_PHRASES[0], read by
         # lead_manager_service.fill_private_home. PRO_BASE_SYSTEM quotes it.
         ADDRESS_PRIVATE_HOME_HINT = "\nאם זה בית פרטי, אפשר פשוט לכתוב בית פרטי."
+        # PRO-299: the pro phase's backstop, added in code when a model reply
+        # before the summary asks the customer nothing. The first follows the
+        # address sentence above; the second stands alone when only the time is
+        # missing. Both are the STEP 4 question of PRO_BASE_SYSTEM.
+        ASK_APPOINTMENT_TIME_AFTER_ADDRESS = "ומתי נוח שאיש המקצוע יגיע?"
+        ASK_APPOINTMENT_TIME = "כדי לתאם, מתי נוח שאיש המקצוע יגיע?"
         ADDRESS_FIELD_LABELS = {
             "street": "רחוב",
             "street_number": "מספר בית",

@@ -22,6 +22,7 @@ from __future__ import annotations
 import re
 
 from app.core.logger import logger
+from app.core.messages import Messages
 from app.core.phone import mask_chat_id
 
 # Pictographs, dingbats and the emoji modifiers: variation selector 16, the
@@ -159,3 +160,73 @@ def copy_violations(text: str) -> list[str]:
     if _ARRIVAL_RE.search(text or ""):
         found.append("first_person_arrival")
     return found
+
+
+# ---------------------------------------------------------------------------
+# PRO-299: a pro-phase reply never leaves the customer with nothing to answer
+# ---------------------------------------------------------------------------
+
+# The estimate line the prompt prescribes (STEP 3): "הערכת מחיר: 300-450 ₪".
+_ESTIMATE_LINE_RE = re.compile(
+    r"הערכת מחיר[^:\n]*:\s*(\d[\d,]*(?:\s*-\s*\d[\d,]*)?)\s*₪"
+)
+
+
+def price_in_estimate(text: str) -> str | None:
+    """The price on the reply's estimate line, as the customer read it.
+
+    The model is asked to put the same figure in `quoted_price`; when it leaves
+    that null, this is the figure the customer was told, and the pro's offer
+    must carry it (PRO-55). Only the prescribed line counts: a number anywhere
+    else in the reply is not a quote. Run on the reply after the dash pass, so a
+    range already reads "300-450".
+    """
+    match = _ESTIMATE_LINE_RE.search(text or "")
+    if not match:
+        return None
+    return re.sub(r"\s*-\s*", "-", match.group(1).replace(",", ""))
+
+
+# The address gate's re-ask ends with a full stop, not "?", and the prompt
+# prescribes it ("כדי לתאם, נשאר לקבל קומה ומספר דירה."): it asks all the same.
+_ADDRESS_ASK = Messages.Customer.ADDRESS_MISSING_PARTS.split("{", 1)[0].strip()
+
+
+def asks_the_customer(text: str) -> bool:
+    """Does the reply leave the customer something to answer?"""
+    text = text or ""
+    return "?" in text or _ADDRESS_ASK in text
+
+
+def next_step_question(
+    text: str, known_address, has_time: bool, is_address_complete
+) -> str | None:
+    """What to add to a pro-phase reply that asks the customer nothing.
+
+    The first staging chat after the PRO-245 copy pass ended its estimate turn
+    after the three estimate lines, so the customer waited for a question that
+    never came. A reply with a question is the model's call and is left alone;
+    one with none gets STEP 4's ask: the address fields still missing (the
+    address gate's own sentence, `is_address_complete`) and the time. With the
+    address and the time both known there is nothing to ask, so None.
+
+    `known_address` is anything with the five address attributes (the lead's
+    stored parts overlaid with this turn's extraction); `is_address_complete`
+    is passed in so the pipeline's late-bound helper is the one used.
+    """
+    if asks_the_customer(text):
+        return None
+    complete, missing = is_address_complete(known_address)
+    if not complete:
+        if has_time:
+            return missing
+        # The time question follows the address sentence, and the private-home
+        # hint, when there is one, closes the bubble.
+        hint = Messages.Customer.ADDRESS_PRIVATE_HOME_HINT
+        sentence = missing[: -len(hint)] if missing.endswith(hint) else missing
+        rest = hint if sentence != missing else ""
+        time_ask = Messages.Customer.ASK_APPOINTMENT_TIME_AFTER_ADDRESS
+        return f"{sentence}\n{time_ask}{rest}"
+    if not has_time:
+        return Messages.Customer.ASK_APPOINTMENT_TIME
+    return None

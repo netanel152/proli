@@ -44,6 +44,8 @@ is what makes a statement-level diff against the pre-image evidence rather than
 decoration. The prologue is the only new code in this module.
 """
 
+from types import SimpleNamespace
+
 from app.core.constants import (
     Actor,
     Defaults,
@@ -66,7 +68,12 @@ from app.services.lead_manager_service import (
     parts_from_other_city,
     stated_in,
 )
-from app.services.reply_copy import clean_customer_reply
+from app.services.reply_copy import (
+    asks_the_customer,
+    clean_customer_reply,
+    next_step_question,
+    price_in_estimate,
+)
 from app.services.matching_service import (
     customer_phones,
     issue_update,
@@ -87,6 +94,58 @@ async def _send_file_notice(response: AIResponse, chat_id, whatsapp, lead_manage
         first_line = notice.split("\n")[0]
         await whatsapp.send_message(chat_id, first_line)
         await lead_manager.log_message(chat_id, "model", first_line)
+
+
+# What `create_lead_from_dict` and `create_lead` store when no time is known.
+_NO_TIME = {"", "pending", "not specified"}
+
+
+def _known_booking(lead: dict | None, extracted, city) -> tuple[SimpleNamespace, bool]:
+    """The address and time the conversation holds after this turn: the lead's
+    stored parts with this turn's extraction over them, and whether a time is
+    known. `city` is the turn's city, used when neither names one."""
+    lead = lead or {}
+    fields = {}
+    for field in (*ADDRESS_PARTS, "city"):
+        fields[field] = getattr(extracted, field, None) or lead.get(field)
+    fields["city"] = fields["city"] or city
+    time = getattr(extracted, "appointment_time", None) or lead.get("appointment_time")
+    has_time = str(time or "").strip().lower() not in _NO_TIME
+    return SimpleNamespace(**fields), has_time
+
+
+async def _with_next_step(
+    reply: str, response, lead_id, city, leads_collection, is_address_complete, chat_id
+) -> str:
+    """PRO-299: a pro-phase reply before the deal always asks the customer for
+    something. One that asks nothing gets STEP 4's ask appended, in the same
+    bubble; any other reply is returned unchanged. Fails open: on a read error
+    the model's reply goes out as it is."""
+    if response.is_deal or asks_the_customer(reply):
+        return reply
+    try:
+        lead = await leads_collection.find_one({"_id": lead_id}) if lead_id else None
+        known, has_time = _known_booking(lead, response.extracted_data, city)
+        ask = next_step_question(reply, known, has_time, is_address_complete)
+    except Exception as e:
+        logger.error(f"Next-step check failed for {mask_chat_id(chat_id)}: {e}")
+        return reply
+    if not ask:
+        return reply
+    # The rule's name, never the text: a rising count says the prompt drifted.
+    logger.info(
+        f"❓ Pro-phase reply asked nothing; added the next step for {mask_chat_id(chat_id)}"
+    )
+    return f"{reply}\n{ask}" if reply else ask
+
+
+def _quoted_price_of(response, sent_text: str, clean_quoted_price) -> str | None:
+    """The price this turn quoted: the model's `quoted_price`, else the figure on
+    the estimate line the customer received (PRO-299: the staging chat told the
+    customer 250 and left `quoted_price` null, so the offer carried no price)."""
+    return clean_quoted_price(
+        getattr(response.extracted_data, "quoted_price", None)
+    ) or clean_quoted_price(price_in_estimate(sent_text))
 
 
 async def run_customer_pipeline(ctx: DispatchContext, deps: GuardDeps) -> None:
@@ -587,8 +646,34 @@ async def run_customer_pipeline(ctx: DispatchContext, deps: GuardDeps) -> None:
                 f"({len(cleaned_reply)} chars withheld)"
             )
         else:
+            # PRO-299: a reply that asks nothing gets STEP 4's ask.
+            cleaned_reply = await _with_next_step(
+                cleaned_reply,
+                pro_response_obj,
+                active_lead["_id"],
+                extracted_city,
+                leads_collection,
+                is_address_complete,
+                chat_id,
+            )
             await whatsapp.send_message(chat_id, cleaned_reply)
             await lead_manager.log_message(chat_id, "model", cleaned_reply)
+
+        # PRO-55 on this path too (PRO-299): the estimate is usually given here,
+        # a turn after the match, and the deal turn's extraction often leaves
+        # quoted_price null, so _finalize_deal reads it off the lead.
+        # Only while the offer is not out (PRO-271): a NEW lead's pro already
+        # holds the figure it was offered. The estimate line counts only if the
+        # customer read it (an expedited emergency withholds the reply).
+        _qp_fast = _quoted_price_of(
+            pro_response_obj,
+            "" if emergency_expedite else cleaned_reply,
+            _clean_quoted_price,
+        )
+        if _qp_fast and can_finalize:
+            await leads_collection.update_one(
+                {"_id": active_lead["_id"]}, {"$set": {"quoted_price": _qp_fast}}
+            )
 
         if can_finalize and (is_deal or emergency_expedite):
             try:
@@ -1151,15 +1236,34 @@ async def run_customer_pipeline(ctx: DispatchContext, deps: GuardDeps) -> None:
             "is conversation content and stays out of the log)"
         )
     else:
+        # PRO-299: a pro-phase reply that asks nothing gets STEP 4's ask.
+        if final_response is pro_response_obj:
+            cleaned_reply = await _with_next_step(
+                cleaned_reply,
+                final_response,
+                current_lead_id,
+                extracted_city,
+                leads_collection,
+                is_address_complete,
+                chat_id,
+            )
         await whatsapp.send_message(chat_id, cleaned_reply)
         await lead_manager.log_message(chat_id, "model", cleaned_reply)
 
     # PRO-55: persist the AI's quoted price stickily the moment it's given (STEP 3),
     # so it reaches the pro approval request even though the estimate turn precedes
-    # the deal close. Strip the ₪ symbol we re-add at display time.
-    _qp_clean = _clean_quoted_price(
-        getattr(final_response.extracted_data, "quoted_price", None)
-    )
+    # the deal close. Strip the ₪ symbol we re-add at display time. On a pro-phase
+    # turn the estimate line the customer read counts too (PRO-299).
+    if final_response is pro_response_obj:
+        _qp_clean = _quoted_price_of(
+            final_response,
+            "" if emergency_expedite else cleaned_reply,
+            _clean_quoted_price,
+        )
+    else:
+        _qp_clean = _clean_quoted_price(
+            getattr(final_response.extracted_data, "quoted_price", None)
+        )
     if _qp_clean and current_lead_id:
         await leads_collection.update_one(
             {"_id": current_lead_id}, {"$set": {"quoted_price": _qp_clean}}
