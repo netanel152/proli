@@ -6,7 +6,7 @@ no WhatsApp number and nothing sent to anyone.
 
 ## What you need
 
-- Docker with Compose.
+- Docker Desktop (or Docker Engine) with Compose v2, running. Check with `docker compose version`.
 - A Gemini API key. The free tier from Google AI Studio is enough for a demo.
 - Cloudinary credentials (a free account). The settings require them at boot.
 
@@ -35,17 +35,21 @@ no WhatsApp number and nothing sent to anyone.
    Leave every `META_*` variable unset. `docker-compose.yml` sets `ENVIRONMENT=development`,
    which accepts unsigned webhook calls from the simulator.
 
-3. Start the stack (API, worker, admin panel, MongoDB, Redis):
+3. Start the stack (API, worker, admin panel, MongoDB, Redis, and an nginx in front of the panel):
 
    ```bash
-   docker-compose up --build -d
-   docker-compose exec api python scripts/seed_db.py
+   docker compose up --build -d
+   docker compose exec api python scripts/seed_db.py
    ```
+
+   If your `.env` already holds `MONGO_URI` or `META_*` values from development, that is fine:
+   the compose file points `MONGO_URI` at the local `mongo` container, and the dry-run flag
+   above keeps WhatsApp off.
 
 4. Watch the bot's side of the conversation:
 
    ```bash
-   docker-compose logs -f worker
+   docker compose logs -f worker
    ```
 
    Every outgoing message appears as a `[DRY-RUN] text to ...0001: '…' — not transmitted`
@@ -54,17 +58,20 @@ no WhatsApp number and nothing sent to anyone.
 5. In a second terminal, play the customer:
 
    ```bash
-   pip install httpx
+   python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
+   python -m pip install httpx
    python tests/simulate_webhook.py
    ```
 
-   Press Enter at the chat-ID prompt to keep the default test number (`972000000001`, a
-   reserved range that cannot reach a real subscriber). A good script: describe a problem
-   ("יש לי נזילה מתחת לכיור"), give an address in a seeded pro's city, then answer the bot's
-   questions one message at a time.
+   The script sends **one** message and exits, so run it again for every reply. It asks for
+   the message text first, then for a chat ID: press Enter there to keep the default test
+   number (`972000000001`, a reserved range that cannot reach a real subscriber). A good
+   script: describe a problem ("יש לי נזילה מתחת לכיור"), then give an address in a seeded
+   pro's city, then answer each of the bot's questions with a new run.
 
-6. Open the admin panel at http://localhost:8501 to see the lead appear, its status, and
-   the pro it was offered to.
+6. Open the admin panel at http://localhost:8080 (nginx in front of Streamlit; port 8501 is
+   not published) and log in with `ADMIN_PASSWORD` to see the lead, its status, and the pro
+   it was offered to.
 
 ## What this shows, and what it does not
 
@@ -72,4 +79,4 @@ It runs the real code paths: the webhook, the ARQ queue, the dispatch guard chai
 geo matching, the FSM in Redis and the admin panel. It does not show WhatsApp's own UI or
 buttons; for that, see the recorded walkthrough linked from the README.
 
-To stop: `docker-compose down` (add `-v` to drop the local data).
+To stop: `docker compose down` (add `-v` to drop the local data).
