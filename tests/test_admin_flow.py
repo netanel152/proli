@@ -182,13 +182,13 @@ async def test_action_self_assign_assigns_lead_to_admin_pro(
     patch_admin_collections, mock_state, mock_whatsapp, monkeypatch
 ):
     db = patch_admin_collections
-    monkeypatch.setattr(settings, "ADMIN_PHONE", "972524828796")
+    monkeypatch.setattr(settings, "ADMIN_PHONE", "972500000021")
 
     admin_pro_id = ObjectId()
     await db.users.insert_one(
         {
             "_id": admin_pro_id,
-            "phone_number": "972524828796",
+            "phone_number": "972500000021",
             "role": "professional",
             "business_name": "מנהל המערכת",
         }
@@ -234,13 +234,13 @@ async def test_assign_notifies_customer_a_pro_was_found(
     # pro on the same ADMIN_PHONE, so isolate to make the pro-name assertion real.
     await db.users.delete_many({})
     await db.leads.delete_many({})
-    monkeypatch.setattr(settings, "ADMIN_PHONE", "972524828796")
+    monkeypatch.setattr(settings, "ADMIN_PHONE", "972500000021")
 
     admin_pro_id = ObjectId()
     await db.users.insert_one(
         {
             "_id": admin_pro_id,
-            "phone_number": "972524828796",
+            "phone_number": "972500000021",
             "role": "professional",
             "business_name": "אבי אינסטלציה",
         }
@@ -287,13 +287,13 @@ async def test_self_assign_resets_reassignment_lifecycle_after_escalation(
     the very next Healer sweep re-escalates it straight off the admin and
     re-pages, forever."""
     db = patch_admin_collections
-    monkeypatch.setattr(settings, "ADMIN_PHONE", "972524828796")
+    monkeypatch.setattr(settings, "ADMIN_PHONE", "972500000021")
 
     admin_pro_id = ObjectId()
     await db.users.insert_one(
         {
             "_id": admin_pro_id,
-            "phone_number": "972524828796",
+            "phone_number": "972500000021",
             "role": "professional",
             "business_name": "מנהל המערכת",
         }
@@ -342,13 +342,13 @@ async def test_self_assign_clears_admin_reported_at_stamp(
     once an admin takes ownership: a future stuck period under the new pro is
     a new incident and must be able to page again immediately."""
     db = patch_admin_collections
-    monkeypatch.setattr(settings, "ADMIN_PHONE", "972524828796")
+    monkeypatch.setattr(settings, "ADMIN_PHONE", "972500000021")
 
     admin_pro_id = ObjectId()
     await db.users.insert_one(
         {
             "_id": admin_pro_id,
-            "phone_number": "972524828796",
+            "phone_number": "972500000021",
             "role": "professional",
             "business_name": "מנהל המערכת",
         }
@@ -393,13 +393,13 @@ async def test_self_assign_clears_no_show_reported_at_stamp(
     there, the pro assigned here could never be reported for a no-show on
     this lead, since the claim requires the field to be absent."""
     db = patch_admin_collections
-    monkeypatch.setattr(settings, "ADMIN_PHONE", "972524828796")
+    monkeypatch.setattr(settings, "ADMIN_PHONE", "972500000021")
 
     admin_pro_id = ObjectId()
     await db.users.insert_one(
         {
             "_id": admin_pro_id,
-            "phone_number": "972524828796",
+            "phone_number": "972500000021",
             "role": "professional",
             "business_name": "מנהל המערכת",
         }
@@ -437,7 +437,7 @@ async def test_action_self_assign_without_admin_pro_profile(
     patch_admin_collections, mock_state, mock_whatsapp, monkeypatch
 ):
     db = patch_admin_collections
-    monkeypatch.setattr(settings, "ADMIN_PHONE", "972524828796")
+    monkeypatch.setattr(settings, "ADMIN_PHONE", "972500000021")
     await db.users.delete_many({})
     lead_id = ObjectId()
     await db.leads.insert_one(
@@ -643,7 +643,7 @@ async def test_action_self_assign_offer_send_failed_admin_gets_warning_not_succe
     db = patch_admin_collections
     await db.users.delete_many({})
     await db.leads.delete_many({})
-    monkeypatch.setattr(settings, "ADMIN_PHONE", "972524828796")
+    monkeypatch.setattr(settings, "ADMIN_PHONE", "972500000021")
     monkeypatch.setattr(
         admin_flow, "notify_pro_new_lead", AsyncMock(return_value=False)
     )
@@ -652,7 +652,7 @@ async def test_action_self_assign_offer_send_failed_admin_gets_warning_not_succe
     await db.users.insert_one(
         {
             "_id": admin_pro_id,
-            "phone_number": "972524828796",
+            "phone_number": "972500000021",
             "role": "professional",
             "business_name": "מנהל המערכת",
         }
@@ -702,7 +702,7 @@ async def test_action_self_assign_offer_send_failed_assignment_still_stands(
     db = patch_admin_collections
     await db.users.delete_many({})
     await db.leads.delete_many({})
-    monkeypatch.setattr(settings, "ADMIN_PHONE", "972524828796")
+    monkeypatch.setattr(settings, "ADMIN_PHONE", "972500000021")
     monkeypatch.setattr(
         admin_flow, "notify_pro_new_lead", AsyncMock(return_value=False)
     )
@@ -711,7 +711,7 @@ async def test_action_self_assign_offer_send_failed_assignment_still_stands(
     await db.users.insert_one(
         {
             "_id": admin_pro_id,
-            "phone_number": "972524828796",
+            "phone_number": "972500000021",
             "role": "professional",
             "business_name": "מנהל המערכת",
         }
@@ -754,7 +754,7 @@ async def test_action_self_assign_offer_send_failed_customer_not_told_pro_found(
     db = patch_admin_collections
     await db.users.delete_many({})
     await db.leads.delete_many({})
-    monkeypatch.setattr(settings, "ADMIN_PHONE", "972524828796")
+    monkeypatch.setattr(settings, "ADMIN_PHONE", "972500000021")
     monkeypatch.setattr(
         admin_flow, "notify_pro_new_lead", AsyncMock(return_value=False)
     )
@@ -763,7 +763,7 @@ async def test_action_self_assign_offer_send_failed_customer_not_told_pro_found(
     await db.users.insert_one(
         {
             "_id": admin_pro_id,
-            "phone_number": "972524828796",
+            "phone_number": "972500000021",
             "role": "professional",
             "business_name": "מנהל המערכת",
         }
@@ -873,7 +873,7 @@ async def test_action_self_assign_lead_lookup_missing_after_write_distinct_messa
     db = patch_admin_collections
     await db.users.delete_many({})
     await db.leads.delete_many({})
-    monkeypatch.setattr(settings, "ADMIN_PHONE", "972524828796")
+    monkeypatch.setattr(settings, "ADMIN_PHONE", "972500000021")
     notify = AsyncMock(return_value=True)
     monkeypatch.setattr(admin_flow, "notify_pro_new_lead", notify)
 
@@ -881,7 +881,7 @@ async def test_action_self_assign_lead_lookup_missing_after_write_distinct_messa
     await db.users.insert_one(
         {
             "_id": admin_pro_id,
-            "phone_number": "972524828796",
+            "phone_number": "972500000021",
             "role": "professional",
             "business_name": "מנהל המערכת",
         }

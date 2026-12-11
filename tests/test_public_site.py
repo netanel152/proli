@@ -101,13 +101,11 @@ def test_every_internal_link_resolves(path):
             assert href in redirects() or (SITE / href[1:]).is_file(), href
 
 
-@pytest.mark.parametrize("source", ["/privacy", "/terms"])
-def test_legal_pages_are_proxied_not_copied(source):
-    target, status = redirects()[source]
-    assert target == f"{API}{source}"
-    assert status == "200"
-    # A file of the same name would shadow the proxy and fork the text.
-    assert not (SITE / f"{source[1:]}.html").exists()
+def test_site_no_longer_points_at_the_shut_down_api():
+    """The Railway API was deleted in December 2026: no proxy rule or link may reach it."""
+    assert redirects() == {}
+    for path in PAGES:
+        assert API not in path.read_text(encoding="utf-8")
 
 
 def test_netlify_publishes_site_without_a_build():

@@ -66,7 +66,7 @@ def test_the_block_does_not_collide_with_seed_db():
     # Built from parts so this file contains no contiguous copy of a real number
     # (`tests/e2e/reserved_numbers.py` uses the same technique and explains why).
     seeded = {p["phone_number"] for p in build_coverage_matrix()}
-    for other in ("97252" + "4828796", "97250" + "0000002", "97250" + "0000099"):
+    for other in ("97250" + "0000021", "97250" + "0000002", "97250" + "0000099"):
         assert other not in seeded
 
 
@@ -590,7 +590,7 @@ async def test_purge_only_removes_this_batch(mock_db, monkeypatch):
     await mock_db.users.insert_many(
         [
             {"phone_number": "972500000100", "seed_batch": SEED_BATCH},
-            {"phone_number": "972524828796"},  # seed_db.py's pro
+            {"phone_number": "972500000021"},  # seed_db.py's pro
             {"phone_number": "972500000002", "seed_batch": "other_batch"},
         ]
     )
@@ -608,7 +608,7 @@ async def test_purge_only_removes_this_batch(mock_db, monkeypatch):
     await seed_module.purge()
 
     survivors = {d["phone_number"] for d in await mock_db.users.find({}).to_list(10)}
-    assert survivors == {"972524828796", "972500000002"}
+    assert survivors == {"972500000021", "972500000002"}
     assert await mock_db.leads.count_documents({}) == 1
 
 

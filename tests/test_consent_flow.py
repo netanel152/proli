@@ -199,7 +199,7 @@ async def test_pro_skips_consent(consent_mocks, mock_db):
     # Setup pro in DB
     await mock_db.users.insert_one(
         {
-            "phone_number": "972524828796",
+            "phone_number": "972500000021",
             "role": "professional",
             "business_name": "Test Pro",
             "is_active": True,
@@ -207,7 +207,7 @@ async def test_pro_skips_consent(consent_mocks, mock_db):
     )
 
     # Pro in PRO_MODE -> goes to pro handler, not consent
-    await process_incoming_message("972524828796@c.us", "תפריט")
+    await process_incoming_message("972500000021@c.us", "תפריט")
 
     # has_consent should NOT have been called
     mock_has_consent.assert_not_called()

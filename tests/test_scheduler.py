@@ -365,7 +365,7 @@ async def test_monitor_tier2_nudges_customer_once_not_every_tick(mock_db, monkey
     # 8 hours old -> squarely inside Tier 2 (6-24h).
     await mock_db.leads.insert_one(
         {
-            "chat_id": "972524828796@c.us",
+            "chat_id": "972500000021@c.us",
             "status": LeadStatus.BOOKED,
             "pro_id": pro_id,
             "created_at": fixed.astimezone(pytz.utc) - timedelta(hours=8),

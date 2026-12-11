@@ -41,7 +41,7 @@ from app.services.dispatch_guards import (
     run_guard_chain,
 )
 
-ADMIN_CHAT_ID = to_chat_id("972524828796")
+ADMIN_CHAT_ID = to_chat_id("972500000021")
 CUSTOMER_CHAT_ID = to_chat_id("972500000001")
 
 
@@ -74,7 +74,7 @@ def deps():
     security = MagicMock()
     security.check_sliding_window = AsyncMock(return_value=True)
     security.record_trip = AsyncMock(return_value=1)
-    settings = SimpleNamespace(ADMIN_PHONE="972524828796")
+    settings = SimpleNamespace(ADMIN_PHONE="972500000021")
     return GuardDeps(
         whatsapp=whatsapp,
         state_manager=state_manager,

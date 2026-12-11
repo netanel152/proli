@@ -452,7 +452,7 @@ The admin day editor (PRO-278) writes only the fields an admin changed, each con
 | `REDIS_PORT` | `6379` | Redis port |
 | `REDIS_URL` | — | Full Redis DSN (overrides HOST/PORT) |
 | `ADMIN_PASSWORD` | — | Plain-text password (hashed on startup) |
-| `ADMIN_PHONE` | `972524828796` | Admin WhatsApp number for SOS alerts. Leaving it unset (or empty) in a prod-like environment is reported at ERROR on every api/worker boot — PRO-48; the default is a real number, so an unconfigured deploy pages whoever it names |
+| `ADMIN_PHONE` | `972500000021` | Admin WhatsApp number for SOS alerts. Leaving it unset (or empty) in a prod-like environment is reported at ERROR on every api/worker boot — PRO-48; the default is a real number, so an unconfigured deploy pages whoever it names |
 | `WHATSAPP_PROVIDER` | `dryrun` | Read per service, so `admin` needs its own: see "What `admin` needs in order to send" in `docs/RAILWAY_SETUP.md`. Outbound transport: `dryrun` (logs, never transmits) or `cloud` (the PRO-89 `CloudAPIProvider` — Meta Graph API, code-complete but not yet onboarded, see PRO-87). An unrecognised value falls back to `dryrun` |
 | `META_ACCESS_TOKEN` | — | Secret. Meta Graph API System User token; required once `WHATSAPP_PROVIDER=cloud` and `WHATSAPP_DRY_RUN` is not `true` |
 | `META_APP_SECRET` | — | Secret. Signs inbound `/webhook/meta` (`X-Hub-Signature-256`); the `api` service refuses to boot in staging/production unless it is set and non-empty, whatever the provider (PRO-270); `worker`/`admin` need it only under `cloud` |

@@ -5,7 +5,7 @@ Usage: python scripts/reset_test.py [--all] [--customer PHONE] [--pro PHONE]
 Examples:
     python scripts/reset_test.py                    # Reset default test phones
     python scripts/reset_test.py --all              # Reset everything (full wipe)
-    python scripts/reset_test.py --customer 972523651414  # Reset specific customer
+    python scripts/reset_test.py --customer 972500000022  # Reset specific customer
 """
 
 import asyncio
@@ -29,8 +29,8 @@ REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
 REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
 
 # Default test phones
-DEFAULT_PRO = "972524828796"
-DEFAULT_CUSTOMER = "972523651414"
+DEFAULT_PRO = "972500000021"
+DEFAULT_CUSTOMER = "972500000022"
 
 
 async def reset_customer(db, r, phone):

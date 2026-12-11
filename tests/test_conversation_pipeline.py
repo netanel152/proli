@@ -80,7 +80,7 @@ def make_deps(mock_db, security=None):
         context_manager=context_manager,
         users_collection=mock_db.users,
         security=sec,
-        settings=SimpleNamespace(ADMIN_PHONE="972524828796"),
+        settings=SimpleNamespace(ADMIN_PHONE="972500000021"),
     )
     return deps, state_manager, context_manager, sec
 
