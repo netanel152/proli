@@ -11,6 +11,7 @@ This is what the offline test suite and the PRO-83 E2E harness run against.
 from typing import Any, Sequence
 
 from app.core.logger import logger
+from app.core.phone import mask_chat_id
 from app.providers.whatsapp import template_registry
 from app.providers.whatsapp.base import (
     ListPicker,
@@ -41,7 +42,7 @@ class DryRunProvider(WhatsAppProvider):
         # contain a customer's or pro's phone number (PRO-80).
         preview = str(detail.get("text") or detail.get("caption") or "")[:100]
         logger.debug(
-            f"🧪 [DRY-RUN] {kind} to ...{chat_id[-4:]}: {preview!r} — not transmitted"
+            f"🧪 [DRY-RUN] {kind} to {mask_chat_id(chat_id)}: {preview!r} — not transmitted"
         )
         return {"idMessage": f"dry-run-{len(self.sent)}"}
 

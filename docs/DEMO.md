@@ -26,14 +26,12 @@ no WhatsApp number and nothing sent to anyone.
    CLOUDINARY_CLOUD_NAME=...
    CLOUDINARY_API_KEY=...
    CLOUDINARY_API_SECRET=...
-   ADMIN_PASSWORD=...          # 8+ characters, required at boot
    WHATSAPP_PROVIDER=dryrun
    WHATSAPP_DRY_RUN=true       # belt and braces: nothing can leave the machine
    LOG_LEVEL=DEBUG             # shows each bot reply in the worker log
    ```
 
-   Keep `$` out of every value: Compose reads it as a variable reference (write `$$` if a
-   value really needs one). Leave every `META_*` variable unset. `docker-compose.yml` sets `ENVIRONMENT=development`,
+   Leave every `META_*` variable unset. `docker-compose.yml` sets `ENVIRONMENT=development`,
    which accepts unsigned webhook calls from the simulator.
 
 3. Start the stack (API, worker, admin panel, MongoDB, Redis, and an nginx in front of the panel):
@@ -43,12 +41,17 @@ no WhatsApp number and nothing sent to anyone.
    docker compose exec api python scripts/seed_db.py
    ```
 
-   The first build takes about ten minutes. `docker compose ps` may list `worker` and `admin`
-   as `unhealthy`: their healthchecks do not fit the local setup, and both work regardless.
+   The first build takes about ten minutes; later starts take seconds.
 
    If your `.env` already holds `MONGO_URI` or `META_*` values from development, that is fine:
    the compose file points `MONGO_URI` at the local `mongo` container, and the dry-run flag
-   above keeps WhatsApp off.
+   above keeps WhatsApp off. Compose reads a `$` inside a `.env` value as a variable and warns
+   "variable is not set"; a bcrypt `ADMIN_PASSWORD_HASH` does that. The demo does not need it
+   (see step 6), so remove it or write each `$` as `$$`.
+
+   The seed creates two pros (a plumber in Tel Aviv, an electrician in Holon/Bat Yam), a pro
+   waiting for approval, a week of slots and a dozen sample leads. All its phone numbers are
+   in the reserved `9725000000xx` range.
 
 4. Watch the bot's side of the conversation:
 
@@ -70,12 +73,20 @@ no WhatsApp number and nothing sent to anyone.
    The script sends **one** message and exits, so run it again for every reply. It asks for
    the message text first, then for a chat ID: press Enter there to keep the default test
    number (`972000000001`, a reserved range that cannot reach a real subscriber). A good
-   script: describe a problem ("יש לי נזילה מתחת לכיור"), then give an address in a seeded
-   pro's city, then answer each of the bot's questions with a new run.
+   script: describe a problem ("יש לי נזילה מתחת לכיור"), answer "כן" to the privacy
+   question that comes first, then give an address in Tel Aviv (the seeded plumber's area),
+   then answer each of the bot's questions with a new run.
+
+   If every reply after the privacy question is "סליחה, יש לנו עומס כרגע", Gemini refused the
+   key: the worker log shows `401 UNAUTHENTICATED`. Create a new key in Google AI Studio.
 
 6. Open the admin panel at http://localhost:8080 (nginx in front of Streamlit; port 8501 is
-   not published) and log in as `admin` / `admin123`, the account the seed script creates, to
-   see the lead, its status, and the pro it was offered to.
+   not published) and log in as `admin` / `admin123`, the local account the seed creates, to
+   see the lead, its status, and the pro it was offered to. Once that account exists the panel
+   ignores `ADMIN_PASSWORD`.
+
+   `docker compose ps` should show `api` and `admin` healthy; the worker has no health check.
+   `http://localhost:8000/health` returns `{"status": "healthy", ...}`.
 
 ## What this shows, and what it does not
 

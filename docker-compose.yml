@@ -35,6 +35,10 @@ services:
     build: .
     container_name: task_worker
     command: python -m app.worker
+    # The Dockerfile's HEALTHCHECK curls the API on :8000, which the worker
+    # never serves, so it would always read "unhealthy" here.
+    healthcheck:
+      disable: true
     env_file:
       - .env
     environment:
@@ -64,6 +68,13 @@ services:
     container_name: admin_panel
     command: streamlit run admin_panel/main.py --server.port 8501 --server.address 0.0.0.0
     # Port 8501 not exposed externally — admin is only reachable via nginx on port 8080
+    # The Dockerfile's HEALTHCHECK curls the API on :8000; check Streamlit instead.
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
     env_file:
       - .env
     environment:
