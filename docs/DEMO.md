@@ -77,6 +77,6 @@ no WhatsApp number and nothing sent to anyone.
 
 It runs the real code paths: the webhook, the ARQ queue, the dispatch guard chain, Gemini,
 geo matching, the FSM in Redis and the admin panel. It does not show WhatsApp's own UI or
-buttons; for that, see the recorded walkthrough linked from the README.
+its reply buttons: the bot's side appears as text in the worker log.
 
 To stop: `docker compose down` (add `-v` to drop the local data).
