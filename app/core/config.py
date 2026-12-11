@@ -140,11 +140,11 @@ class Settings(BaseSettings):
     # In production, set to your actual domain(s). Defaults to localhost only.
     BACKEND_CORS_ORIGINS: list[str] = ["http://localhost:8501", "http://localhost:3000"]
     MAX_CHAT_HISTORY: int = 20
-    # PRO-48: the default is a real number, so an unconfigured deployment
-    # pages somebody rather than failing loudly. `admin_phone_unconfigured`
+    # PRO-48: the default is a placeholder test number (it used to be the
+    # operator's own), so an unconfigured deployment pages nobody useful. `admin_phone_unconfigured`
     # below is what detects that; see its docstring for why the check is
     # provenance and not the value.
-    ADMIN_PHONE: str = "972524828796"
+    ADMIN_PHONE: str = "972500000021"
     # On-call number for high-urgency infra alerts (e.g. WhatsApp deauth).
     # When unset, falls back to ADMIN_PHONE. Set to a separate operator's
     # number to route paging away from the day-to-day admin channel.

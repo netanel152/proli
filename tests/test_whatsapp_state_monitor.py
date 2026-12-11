@@ -666,7 +666,7 @@ async def test_wa_monitor_not_authorized_critical_text_mentions_no_processing(
 async def test_send_oncall_alert_routes_to_oncall_phone_when_set(monkeypatch):
     """ONCALL_PHONE, when set, is the number dialed — not ADMIN_PHONE."""
     monkeypatch.setattr(notif_module.settings, "ONCALL_PHONE", "972500000001")
-    monkeypatch.setattr(notif_module.settings, "ADMIN_PHONE", "972524828796")
+    monkeypatch.setattr(notif_module.settings, "ADMIN_PHONE", "972500000021")
 
     mock_wa = MagicMock()
     mock_wa.get_state_instance = AsyncMock(return_value="authorized")
@@ -685,7 +685,7 @@ async def test_send_oncall_alert_falls_back_to_admin_phone_when_oncall_unset(
 ):
     """When ONCALL_PHONE is unset, paging falls back to ADMIN_PHONE."""
     monkeypatch.setattr(notif_module.settings, "ONCALL_PHONE", None)
-    monkeypatch.setattr(notif_module.settings, "ADMIN_PHONE", "972524828796")
+    monkeypatch.setattr(notif_module.settings, "ADMIN_PHONE", "972500000021")
 
     mock_wa = MagicMock()
     mock_wa.get_state_instance = AsyncMock(return_value="authorized")
@@ -695,4 +695,4 @@ async def test_send_oncall_alert_falls_back_to_admin_phone_when_oncall_unset(
     await notif_module.send_oncall_alert("alert")
 
     dialed: str = mock_wa.send_message.call_args[0][0]
-    assert dialed == "972524828796@c.us"
+    assert dialed == "972500000021@c.us"

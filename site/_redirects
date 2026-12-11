@@ -1,3 +1,2 @@
-# One source of truth for the legal text: the API serves it, this domain proxies it.
-/privacy  https://api-production-d95db.up.railway.app/privacy  200
-/terms    https://api-production-d95db.up.railway.app/terms    200
+# The API that served /privacy and /terms was shut down in December 2026.
+# No proxy rules remain; those paths fall through to 404.html.

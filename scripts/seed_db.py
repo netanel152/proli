@@ -49,7 +49,7 @@ async def create_pros():
     pros = [
         {
             "business_name": "נתנאל אינסטלציה",
-            "phone_number": "972524828796",
+            "phone_number": "972500000021",
             "role": "professional",
             "type": "plumber",
             "service_areas": AREAS_CENTER,
@@ -342,9 +342,9 @@ async def seed():
     await create_slots(pro_ids)
     await create_leads(pro_ids)
     await create_pending_pro()
-    # 972523651414 is the smoke-test virtual customer — seed consent so the
+    # 972500000022 is the smoke-test virtual customer — seed consent so the
     # post-deploy smoke test can run end-to-end without hitting the consent gate.
-    await create_consent_records(["972524828796", "972500000002", "972523651414"])
+    await create_consent_records(["972500000021", "972500000002", "972500000022"])
     await create_staging_admin()
 
     print("Seed Complete! Staging environment is ready.")

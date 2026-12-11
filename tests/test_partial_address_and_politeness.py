@@ -425,7 +425,7 @@ def deps():
         context_manager=AsyncMock(),
         users_collection=AsyncMock(),
         security=MagicMock(),
-        settings=SimpleNamespace(ADMIN_PHONE="972524828796"),
+        settings=SimpleNamespace(ADMIN_PHONE="972500000021"),
     )
 
 

@@ -151,7 +151,7 @@ async def test_reset_skipped_for_pro_mode(wf_mocks):
     mock_wa, mock_state, mock_ctx, _, _ = wf_mocks
     mock_state.get_state.return_value = UserStates.PRO_MODE
 
-    await process_incoming_message("972524828796@c.us", "עזרה")
+    await process_incoming_message("972500000021@c.us", "עזרה")
 
     # The global-reset branch (now silent) clears context; taking the pro
     # path instead must leave it untouched.
@@ -2271,7 +2271,7 @@ async def test_status_command_skipped_in_pro_mode(wf_mocks, monkeypatch):
         app.services.workflow_service, "_handle_status_query", mock_status
     )
 
-    await process_incoming_message("972524828796@c.us", "סטטוס")
+    await process_incoming_message("972500000021@c.us", "סטטוס")
     await asyncio.sleep(0)
 
     mock_status.assert_not_called()
