@@ -1,5 +1,9 @@
 # Proli — AI Automation for Service Professionals
 
+> **Status: archived (December 2026).** Proli was built to pilot stage and wound down before
+> launch. The code is kept as a portfolio project; the hosted environments are being shut
+> down. To see it working, run it locally in dry-run mode: [docs/DEMO.md](docs/DEMO.md).
+
 **[English](#english) | [עברית](#hebrew)**
 
 ---
