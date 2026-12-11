@@ -590,7 +590,7 @@ async def test_purge_only_removes_this_batch(mock_db, monkeypatch):
     await mock_db.users.insert_many(
         [
             {"phone_number": "972500000100", "seed_batch": SEED_BATCH},
-            {"phone_number": "972524828796"},  # seed_db.py's pro
+            {"phone_number": "972500000001"},  # seed_db.py's pro
             {"phone_number": "972500000002", "seed_batch": "other_batch"},
         ]
     )
@@ -608,7 +608,7 @@ async def test_purge_only_removes_this_batch(mock_db, monkeypatch):
     await seed_module.purge()
 
     survivors = {d["phone_number"] for d in await mock_db.users.find({}).to_list(10)}
-    assert survivors == {"972524828796", "972500000002"}
+    assert survivors == {"972500000001", "972500000002"}
     assert await mock_db.leads.count_documents({}) == 1
 
 

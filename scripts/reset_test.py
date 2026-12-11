@@ -29,7 +29,7 @@ REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
 REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
 
 # Default test phones
-DEFAULT_PRO = "972524828796"
+DEFAULT_PRO = "972500000001"
 DEFAULT_CUSTOMER = "972523651414"
 
 
