@@ -101,11 +101,14 @@ def test_every_internal_link_resolves(path):
             assert href in redirects() or (SITE / href[1:]).is_file(), href
 
 
-def test_site_no_longer_points_at_the_shut_down_api():
-    """The Railway API was deleted in December 2026: no proxy rule or link may reach it."""
+def test_no_proxy_rule_remains_for_the_shut_down_api():
+    """The Railway API was deleted in December 2026, so nothing may be proxied to it."""
     assert redirects() == {}
-    for path in PAGES:
-        assert API not in path.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("path", PAGES, ids=lambda p: p.name)
+def test_page_does_not_reference_the_shut_down_api(path):
+    assert API not in path.read_text(encoding="utf-8")
 
 
 def test_netlify_publishes_site_without_a_build():
